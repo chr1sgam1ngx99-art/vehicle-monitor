@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vehicle Monitor | Environmental Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><div><b>VEHICLE</b><span>MONITORING SYSTEM</span></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav active" href="#overview"><span>▦</span> Overview</a>
+    <a class="nav" href="#analytics"><span>⌁</span> Sensor analytics</a>
+    <a class="nav" href="#reports"><span>▤</span> Reports</a>
+    <div class="side-bottom">
+      <div class="vehicle-mini"><div class="pulse"></div><div><b>Vehicle 01</b><small id="sideConnection">Waiting for data</small></div></div>
+      <small class="muted">REMOTE SENSOR DASHBOARD</small>
+    </div>
+  </aside>
+
+  <main class="main" id="overview">
+    <header class="topbar">
+      <div><div class="eyebrow">ENVIRONMENTAL TELEMETRY</div><h1>Vehicle Dashboard</h1></div>
+      <div class="top-right"><span class="live-dot"></span><span id="connectionText">Connecting to vehicle…</span><span class="date" id="today"></span></div>
+    </header>
+
+    <section class="welcome">
+      <div><div class="eyebrow light">REMOTE MONITORING / VEHICLE 01</div><h2>Environmental overview</h2><p>Live sensor readings transmitted from your robotic vehicle.</p></div>
+      <div class="welcome-icon">⌁</div>
+    </section>
+
+    <section class="section-head"><div><div class="eyebrow">CURRENT CONDITIONS</div><h3>Sensor readings</h3></div><span class="updated" id="lastUpdated">No readings received yet</span></section>
+    <section class="metrics">
+      <article class="metric-card temperature"><div class="metric-top"><span>TEMPERATURE</span><span class="metric-icon">°</span></div><div class="metric-value"><strong id="temperature">--</strong><span>°C</span></div><div class="metric-foot"><span id="temperatureStatus">Waiting for sensor</span><span class="mini-line">〰</span></div></article>
+      <article class="metric-card humidity"><div class="metric-top"><span>HUMIDITY</span><span class="metric-icon">◌</span></div><div class="metric-value"><strong id="humidity">--</strong><span>%</span></div><div class="metric-foot"><span id="humidityStatus">Waiting for sensor</span><span class="mini-line">〰</span></div></article>
+      <article class="metric-card air"><div class="metric-top"><span>AIR QUALITY</span><span class="metric-icon">≋</span></div><div class="metric-value"><strong id="airQuality">--</strong><span id="airUnit">raw</span></div><div class="metric-foot"><span id="airStatus">Waiting for sensor</span><span class="mini-line">〰</span></div></article>
+    </section>
+
+    <section class="alert-banner" id="alertBanner" hidden><span class="alert-symbol">!</span><div><b>Environmental threshold alert</b><p id="alertText">One or more readings exceeded the configured threshold.</p></div></section>
+
+    <section class="section-head analytics-head" id="analytics"><div><div class="eyebrow">MEASUREMENT HISTORY</div><h3>Sensor analytics</h3></div><span class="chart-note">Most recent 100 readings</span></section>
+    <section class="chart-card"><div class="chart-title"><div><b>Temperature & humidity</b><small>Changes over received reports</small></div><span class="chart-legend"><i class="orange"></i> Temperature <i class="blue"></i> Humidity</span></div><div class="chart-wrap"><canvas id="historyChart"></canvas></div></section>
+
+    <section class="section-head report-head" id="reports"><div><div class="eyebrow">DATA EXPORT</div><h3>Reports</h3></div></section>
+    <section class="report-card"><div class="report-copy"><div class="report-icon">▤</div><div><b>Download sensor report</b><p>Export recorded measurements with timestamps and vehicle ID as a CSV spreadsheet.</p></div></div><div class="report-actions"><select id="reportRange"><option value="24">Last 24 hours</option><option value="168">Last 7 days</option><option value="720">Last 30 days</option><option value="8760">Last 12 months</option></select><a class="download-btn" id="downloadReport" href="/api/report.csv?hours=24">Download CSV ↗</a></div></section>
+    <footer>VEHICLE MONITORING SYSTEM <span>·</span> Data refreshes automatically every 5 seconds</footer>
+  </main>
+</div>
+<script>
+  window.DASHBOARD_LIMITS = {
+    temperature: {{ temp_limit|tojson }},
+    humidity: {{ humidity_limit|tojson }},
+    airQuality: {{ air_limit|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: vehicle-monitor
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DEVICE_API_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vehicle-monitor-db
+          property: connectionString
+      - key: TEMP_LIMIT_C
+        value: "40"
+      - key: HUMIDITY_LIMIT_PERCENT
+        value: "80"
+      - key: AIR_QUALITY_LIMIT
+        value: "1000"
+
+databases:
+  - name: vehicle-monitor-db
+    plan: free
